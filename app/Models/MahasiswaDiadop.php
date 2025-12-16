@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class MahasiswaDiadop extends Model
+{
+    use HasFactory;
+
+    protected $table = 'mahasiswa_diadopsi_fti';
+
+    protected $fillable = [
+        'nm_mhs',
+        'nim',
+        'tahun',
+        'judul_karya',
+        'kegiatan',
+        'file_upload'
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
+    ];
+
+    /**
+     * Get the formatted kegiatan attribute
+     */
+    public function getFormattedKegiatanAttribute()
+    {
+        return match($this->kegiatan) {
+            'Publikasi' => 'Publikasi',
+            'Karya' => 'Karya',
+            'Produk' => 'Produk',
+            'Hki' => 'HKI',
+            default => $this->kegiatan
+        };
+    }
+
+    /**
+     * Get the file URL
+     */
+    public function getFileUrlAttribute()
+    {
+        return $this->file_upload ? asset('storage/' . $this->file_upload) : null;
+    }
+
+    /**
+     * Get the file name only
+     */
+    public function getFileNameAttribute()
+    {
+        return $this->file_upload ? basename($this->file_upload) : null;
+    }
+
+    /**
+     * Get badge class for kegiatan
+     */
+    public function getKegiatanBadgeClassAttribute()
+    {
+        return match($this->kegiatan) {
+            'Jasa' => 'badge-success',
+            'Produk' => 'badge-info',
+            default => 'badge-secondary'
+        };
+    }
+}
